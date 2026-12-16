@@ -61,6 +61,8 @@ export class TextCatalogue {
   /** curly names defined more than once (the last definition wins) */
   public readonly duplicates: { curlyName: CurlyName; source?: string }[] = [];
   public lastModified?: string;
+  /** content of satzkatalog.version.txt, e.g. "satzkatalog-2027.3.0, 2026-12-16" */
+  public version?: string;
 
   constructor(lang: Lang) {
     this.lang = lang;
@@ -408,15 +410,34 @@ export async function buildTextcat(
 
   async function buildFromServer() {
     const file = `satzkatalog.${lang.toUpperCase()}.txt`;
-    const headers = { "Cache-Control": "no-cache" };
-    const response = await fetch(
-      import.meta.env.DEV ? `/assets/${file}` : `./${file}`,
-      { headers },
-    );
+    const [response, version] = await Promise.all([
+      fetchServer(file),
+      fetchVersion(),
+    ]);
     if (!response.ok) throw response.statusText;
     const text = await response.text();
     catalog.parse(text);
     catalog.updateLastModified(response.headers.get("Last-Modified"));
+    catalog.version = version;
+  }
+
+  function fetchServer(file: string): Promise<Response> {
+    const headers = { "Cache-Control": "no-cache" };
+    return fetch(import.meta.env.DEV ? `/assets/${file}` : `./${file}`, {
+      headers,
+    });
+  }
+
+  async function fetchVersion(): Promise<string | undefined> {
+    try {
+      const response = await fetchServer("satzkatalog.version.txt");
+      // avoid an index.html fallback (dev server, SPA hosting)
+      const contentType = response.headers.get("Content-Type") ?? "";
+      if (!response.ok || !contentType.startsWith("text/plain")) return;
+      return (await response.text()).trim() || undefined;
+    } catch {
+      return;
+    }
   }
 
   async function buildFromDirectoryHandle(

@@ -116,8 +116,8 @@ const { postPmData } = usePmData();
     </button>
 
     <TextcatFooter>
-      <li v-if="catalog?.lastModified">
-        satzkatalog {{ catalog.lastModified }}
+      <li v-if="catalog?.version || catalog?.lastModified">
+        satzkatalog {{ catalog.version ?? catalog.lastModified }}
       </li>
       <li><LanguageSelect /></li>
       <li><RegionSelect /></li>
