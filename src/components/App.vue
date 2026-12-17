@@ -31,12 +31,25 @@ import { usePmData } from "./textcat/pmData";
 import { get, set } from "idb-keyval";
 import { watchEffect } from "vue";
 
-function reloadTextcat() {
+async function reloadTextcat(userActivation = false) {
   if (!textcatEditor) {
-    buildAllTextcat(undefined).then((cs) => (catalogs.value = cs));
-  } else if (dirHandle) {
-    buildAllTextcat(dirHandle.value).then((cs) => (catalogs.value = cs));
+    catalogs.value = await buildAllTextcat(undefined);
+    return;
   }
+  const handle = dirHandle.value;
+  if (!handle) return;
+  // permission on a handle restored from IndexedDB reverts to "prompt";
+  // requestPermission requires a user gesture, so only prompt on click
+  const options: FileSystemHandlePermissionDescriptor = { mode: "readwrite" };
+  let permission = await handle.queryPermission(options);
+  if (permission !== "granted" && userActivation) {
+    permission = await handle.requestPermission(options);
+  }
+  if (permission !== "granted") {
+    console.warn(`Permission for ${handle.name} is ${permission}`);
+    return;
+  }
+  catalogs.value = await buildAllTextcat(handle);
 }
 
 watchEffect(() => {
@@ -54,7 +67,7 @@ watchEffect(() => {
 });
 
 async function openEditor() {
-  dirHandle.value = await window.showDirectoryPicker();
+  dirHandle.value = await window.showDirectoryPicker({ mode: "readwrite" });
   set("dirHandle", dirHandle.value);
 }
 
@@ -66,7 +79,7 @@ const { postPmData } = usePmData();
     <button v-if="textcatEditor" @click="openEditor()">
       <FolderOpen /> {{ t("editor.open") }}
     </button>
-    <button v-if="textcatEditor" @click="reloadTextcat()">
+    <button v-if="textcatEditor" @click="reloadTextcat(true)">
       <ArrowClockwise /> {{ t("editor.reload") }}
     </button>
     <div v-if="textcatEditor" class="ms-10" style="display: inline-block">
