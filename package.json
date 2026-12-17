@@ -28,9 +28,9 @@
     "sanity-check": "node scripts/sanity-check.mjs"
   },
   "dependencies": {
-    "@vueuse/core": "^15.0.0",
+    "@vueuse/core": "^15.1.0",
     "highlight-words-core": "^1.2.3",
-    "idb-keyval": "^6.2.1",
+    "idb-keyval": "^6.3.0",
     "vue": "3.6.0-rc.19"
   },
   "devDependencies": {
