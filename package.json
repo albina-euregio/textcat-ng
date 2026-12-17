@@ -29,13 +29,12 @@
   },
   "dependencies": {
     "@vueuse/core": "^15.1.0",
-    "highlight-words-core": "^1.2.3",
+    "highlight-words-core": "^2.0.0",
     "idb-keyval": "^6.3.0",
     "vue": "3.6.0-rc.19"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@types/highlight-words-core": "^1.2.3",
     "@types/node": "^26.6.12",
     "@types/wicg-file-system-access": "^2023.10.7",
     "@vitejs/plugin-vue": "^6.1.1",
