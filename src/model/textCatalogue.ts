@@ -414,7 +414,7 @@ export async function buildTextcat(
       fetchServer(file),
       fetchVersion(),
     ]);
-    if (!response.ok) throw response.statusText;
+    if (!response.ok) throw `HTTP ${response.status} for ${response.url}`;
     const text = await response.text();
     catalog.parse(text);
     catalog.updateLastModified(response.headers.get("Last-Modified"));
