@@ -1,9 +1,46 @@
 import vue from "@vitejs/plugin-vue";
-import { execSync } from "child_process";
-import { defineConfig } from "vite-plus";
+import { execSync } from "node:child_process";
+import fs from "node:fs";
+import { createRequire } from "node:module";
+import path from "node:path";
+import { defineConfig, type Plugin } from "vite-plus";
 
 function git(command: string): string {
   return execSync(`git ${command}`, { encoding: "utf8" }).trim();
+}
+
+/**
+ * Provides the text files of the npm package @eaws/satzkatalog
+ * (satzkatalog.*.txt, published by https://gitlab.com/eaws/satzkatalog)
+ * as assets/satzkatalog.*.txt – served in dev, emitted on build.
+ */
+function satzkatalog(): Plugin {
+  const dir = path.dirname(
+    createRequire(import.meta.url).resolve("@eaws/satzkatalog/package.json"),
+  );
+  const files = fs
+    .readdirSync(dir)
+    .filter((file) => /^satzkatalog\..+\.txt$/.test(file));
+  return {
+    name: "satzkatalog",
+    configureServer(server) {
+      server.middlewares.use("/assets/", (req, res, next) => {
+        const file = req.url?.slice(1).split("?")[0];
+        if (!file || !files.includes(file)) return next();
+        res.setHeader("Content-Type", "text/plain; charset=utf-8");
+        res.end(fs.readFileSync(path.join(dir, file)));
+      });
+    },
+    generateBundle() {
+      for (const file of files) {
+        this.emitFile({
+          type: "asset",
+          fileName: `assets/${file}`,
+          source: fs.readFileSync(path.join(dir, file)),
+        });
+      }
+    },
+  };
 }
 
 process.env.VITE_TEXTCAT_EDITOR ??= "0";
@@ -16,7 +53,7 @@ process.env.VITE_GIT_VERSION = [
 export default defineConfig({
   base: "./",
   build: { sourcemap: true },
-  plugins: [vue()],
+  plugins: [vue(), satzkatalog()],
   staged: {
     "*": "vp fmt",
     "*.{js,jsx,ts,tsx}": "vp check --fix",

@@ -6,37 +6,25 @@ Webapp to compose avalanche bulletins and translate them to multiple languages.
 
 ## Deployment
 
+The satzkatalog text files come from the npm package `@eaws/satzkatalog`,
+which [satzkatalog](https://gitlab.com/eaws/satzkatalog) publishes to the
+private GitLab npm registry for each `satzkatalog-x.y.z` tag. To update the
+satzkatalog, bump `@eaws/satzkatalog` in `package.json`.
+
+Installing requires read access to satzkatalog's package registry. Locally,
+add a personal access token (scope `read_api`) to `~/.npmrc`:
+
+```ini
+//gitlab.com/api/v4/packages/npm/:_authToken=glpat-...
+```
+
+In GitLab CI, set `SATZKATALOG_NPM_TOKEN` to a deploy token of satzkatalog
+(scope `read_package_registry`).
+
 ```sh
-# place satzkatalog in ../satzkatalog
-$ find ../satzkatalog/data -name S010.txt -or -name Verhältnisse04§wo_wann3.txt
-../satzkatalog/data/DE/Ranges/Verhältnisse04§wo_wann3.txt
-../satzkatalog/data/DE/Sentences/S010.txt
-../satzkatalog/data/EN/Ranges/Verhältnisse04§wo_wann3.txt
-../satzkatalog/data/EN/Sentences/S010.txt
-../satzkatalog/data/FR/Ranges/Verhältnisse04§wo_wann3.txt
-../satzkatalog/data/FR/Sentences/S010.txt
-../satzkatalog/data/IT/Ranges/Verhältnisse04§wo_wann3.txt
-../satzkatalog/data/IT/Sentences/S010.txt
-../satzkatalog/data/CA/Ranges/Verhältnisse04§wo_wann3.txt
-../satzkatalog/data/CA/Sentences/S010.txt
-
-# build textfiles to public/assets/
-$ python3 build-textfiles.py
-$ find public/assets/ -name '*txt'
-public/assets/satzkatalog.CA.txt
-public/assets/satzkatalog.DE.txt
-public/assets/satzkatalog.EN.txt
-public/assets/satzkatalog.ES.txt
-public/assets/satzkatalog.FR.txt
-public/assets/satzkatalog.IT.txt
-public/assets/satzkatalog.OC.txt
-public/assets/satzkatalog.SL.txt
-
 $ pnpm install
 $ pnpm run build
-$ find dist
-dist
-dist/assets
+$ find dist -name 'satzkatalog*'
 dist/assets/satzkatalog.CA.txt
 dist/assets/satzkatalog.DE.txt
 dist/assets/satzkatalog.EN.txt
@@ -45,10 +33,7 @@ dist/assets/satzkatalog.FR.txt
 dist/assets/satzkatalog.IT.txt
 dist/assets/satzkatalog.OC.txt
 dist/assets/satzkatalog.SL.txt
-dist/assets/index.ae399452.js
-dist/assets/vendor.9a886a7a.js
-dist/assets/index.60a2f543.css
-dist/index.html
+dist/assets/satzkatalog.version.txt
 
 # copy dist/ to webserver
 ```

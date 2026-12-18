@@ -11,6 +11,10 @@ build:
   before_script:
     - command -v pnpm || npm install --global pnpm@12.9.1
     - pnpm config set store-dir .pnpm-store
+    # @eaws/satzkatalog from the private GitLab npm registry: deploy token of
+    # eaws/satzkatalog (scope read_package_registry) in SATZKATALOG_NPM_TOKEN.
+    # Written as a value since pnpm does not expand ${VAR} in .npmrc.
+    - pnpm config set --location=project "${CI_API_V4_URL#https?}/packages/npm/:_authToken" "${SATZKATALOG_NPM_TOKEN}"
     - pnpm install
   script:
     - pnpm test
@@ -31,7 +35,7 @@ build:
     - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add - > /dev/null
     - mkdir -p ~/.ssh && chmod 700 ~/.ssh
     - echo "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
-    - rsync -e 'ssh -p2201' --compress --delete '--exclude=assets/satzkatalog*.txt' --recursive --verbose dist/ $SFTP_SERVER
+    - rsync -e 'ssh -p2201' --compress --delete --recursive --verbose dist/ $SFTP_SERVER
 
 deploy to development:
   extends: .deploy
