@@ -16,7 +16,7 @@ requires:
 
 1. Access to [eaws/satzkatalog](https://gitlab.com/eaws/satzkatalog) (at least
    Reporter).
-2. A [personal access token](https://gitlab.com/-/user_settings/personal_access_tokens)
+2. A [personal access token](https://gitlab.com/-/user_settings/personal_access_tokens?name=npm-registry&scopes=read_api)
    with scope `read_api`, configured in `~/.npmrc` (never in the project's
    `.npmrc`) for both endpoints: package metadata comes from the
    instance-level endpoint, tarballs from satzkatalog's project-level endpoint
