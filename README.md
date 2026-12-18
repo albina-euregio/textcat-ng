@@ -54,8 +54,12 @@ Configured in `.gitlab-ci.yml`:
   `pnpm build`; keeps `dist/` as artifact. The text files of
   `@eaws/satzkatalog` are part of `dist/`.
 - `deploy to development`: rsync of `dist/` to the `development` environment
-  on every commit on `master` (`deploy to development:manual` on any branch).
-- `deploy to production`: manual job for tags.
+  https://dev.avalanche.report/textcat-ng/ (editor:
+  https://dev.avalanche.report/textcat-ng/editor/) on every commit on `master`
+  (`deploy to development:manual` on any branch).
+- `deploy to production`: manual job for tags, deploys to
+  https://avalanche.report/textcat-ng/ (editor:
+  https://avalanche.report/textcat-ng/editor/).
 
 CI/CD variables (_Settings → CI/CD → Variables_):
 
