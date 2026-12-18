@@ -31,18 +31,16 @@ const version = import.meta.env.VITE_GIT_VERSION;
           href="https://gitlab.com/albina-euregio/textcat-ng"
           target="_blank"
           rel="noopener noreferrer"
+          >gitlab.com/albina-euregio/textcat-ng</a
         >
-          gitlab.com/albina-euregio/textcat-ng
-        </a>
       </li>
       <li>
         <a
           href="https://gitlab.com/albina-euregio/textcat-ng/-/blob/master/LICENSE"
           target="_blank"
           rel="noopener noreferrer"
+          >GPL v3</a
         >
-          GPL v3
-        </a>
       </li>
       <slot />
     </ul>
