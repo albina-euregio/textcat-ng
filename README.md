@@ -16,6 +16,7 @@ add a personal access token (scope `read_api`) to `~/.npmrc`:
 
 ```ini
 //gitlab.com/api/v4/packages/npm/:_authToken=glpat-...
+//gitlab.com/api/v4/projects/20468291/packages/npm/:_authToken=glpat-...
 ```
 
 In GitLab CI, set `SATZKATALOG_NPM_TOKEN` to a deploy token of satzkatalog

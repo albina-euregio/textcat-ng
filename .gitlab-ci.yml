@@ -14,7 +14,10 @@ build:
     # @eaws/satzkatalog from the private GitLab npm registry: deploy token of
     # eaws/satzkatalog (scope read_package_registry) in SATZKATALOG_NPM_TOKEN.
     # Written as a value since pnpm does not expand ${VAR} in .npmrc.
+    # Metadata comes from the instance-level endpoint, tarballs from the
+    # project-level endpoint of eaws/satzkatalog (project ID 20468291).
     - pnpm config set --location=project "${CI_API_V4_URL#https?}/packages/npm/:_authToken" "${SATZKATALOG_NPM_TOKEN}"
+    - pnpm config set --location=project "${CI_API_V4_URL#https?}/projects/20468291/packages/npm/:_authToken" "${SATZKATALOG_NPM_TOKEN}"
     - pnpm install
   script:
     - pnpm test

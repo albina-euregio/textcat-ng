@@ -191,6 +191,9 @@ importers:
         specifier: 3.6.0-rc.19
         version: 3.6.0-rc.19(typescript@5.9.3)
     devDependencies:
+      '@eaws/satzkatalog':
+        specifier: 2027.4.0
+        version: 2027.4.0
       '@eslint/js':
         specifier: ^10.0.1
         version: 10.0.1(eslint@10.17.0)
@@ -269,6 +272,9 @@ packages:
 
   '@cacheable/utils@2.5.0':
     resolution: {integrity: sha512-buipgOVDkkPXNR5+xBpDw7Zk2n1EvU7qBJCNUcL7rhQ//kfpOXPAvQ511Os0vpLYJ1pZnvudNytkQt2hst3wqA==}
+
+  '@eaws/satzkatalog@2027.4.0':
+    resolution: {integrity: sha1-ZJAb5Dbg+e6QZpQwcya7IvDb/qo=, tarball: https://gitlab.com/api/v4/projects/20468291/packages/npm/@eaws/satzkatalog/-/@eaws/satzkatalog-2027.4.0.tgz}
 
   '@eslint-community/eslint-utils@4.9.1':
     resolution: {integrity: sha512-phrYmNiYppR7znFEdqgfWHXR6NCkZEK7hwWDHZUjit/2/U0r6XvkDl0SYnoM51Hq7FhCGdLDT6zxCCOY1hexsQ==}
@@ -1929,6 +1935,8 @@ snapshots:
     dependencies:
       hashery: 1.5.1
       keyv: 5.6.0
+
+  '@eaws/satzkatalog@2027.4.0': {}
 
   '@eslint-community/eslint-utils@4.9.1(eslint@10.17.0)':
     dependencies:
