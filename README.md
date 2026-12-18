@@ -55,8 +55,8 @@ Configured in `.gitlab-ci.yml`:
   `@eaws/satzkatalog` are part of `dist/`.
 - `deploy to development`: rsync of `dist/` to the `development` environment
   https://dev.avalanche.report/textcat-ng/ (editor:
-  https://dev.avalanche.report/textcat-ng/editor/) on every commit on `master`
-  (`deploy to development:manual` on any branch).
+  https://dev.avalanche.report/textcat-ng/editor/), automatically on
+  `master`, manually on any other branch or tag.
 - `deploy to production`: manual job for tags, deploys to
   https://avalanche.report/textcat-ng/ (editor:
   https://avalanche.report/textcat-ng/editor/).
