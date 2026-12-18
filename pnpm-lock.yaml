@@ -206,9 +206,6 @@ importers:
       '@vitejs/plugin-vue':
         specifier: ^6.1.1
         version: 6.1.1(@voidzero-dev/vite-plus-core@8.4.4000(@types/node@26.6.12)(@volar/typescript@2.4.33(typescript@5.9.3))(@vue/language-core@3.4.2)(typescript@5.9.3)(vue-tsc@3.4.2(typescript@5.9.3)))(vue@3.6.0-rc.19(typescript@5.9.3))
-      '@vitest/browser-playwright':
-        specifier: 5.1.2
-        version: 5.1.2(@voidzero-dev/vite-plus-core@8.4.4000(@types/node@26.6.12)(@volar/typescript@2.4.33(typescript@5.9.3))(@vue/language-core@3.4.2)(typescript@5.9.3)(vue-tsc@3.4.2(typescript@5.9.3)))(playwright@1.66.0)(vitest@5.1.2)
       '@vue/eslint-config-typescript':
         specifier: ^14.9.0
         version: 14.9.0(eslint-plugin-vue@10.13.0(@typescript-eslint/parser@8.76.0(eslint@10.17.0)(tsrs@7.1.0-rc.5)(typescript@5.9.3))(eslint@10.17.0)(vue-eslint-parser@10.5.1(eslint@10.17.0)))(eslint@10.17.0)(tsrs@7.1.0-rc.5)(typescript@5.9.3)
@@ -224,9 +221,6 @@ importers:
       eslint-plugin-vue:
         specifier: ^10.13.0
         version: 10.13.0(@typescript-eslint/parser@8.76.0(eslint@10.17.0)(tsrs@7.1.0-rc.5)(typescript@5.9.3))(eslint@10.17.0)(vue-eslint-parser@10.5.1(eslint@10.17.0))
-      playwright:
-        specifier: ^1.66.0
-        version: 1.66.0
       typescript:
         specifier: ~5.9.3
         version: 5.9.3
@@ -2396,6 +2390,7 @@ snapshots:
       - msw
       - utf-8-validate
       - vite
+    optional: true
 
   '@vitest/browser-preview@5.1.2(@voidzero-dev/vite-plus-core@8.4.4000(@types/node@26.6.12)(@volar/typescript@2.4.33(typescript@5.9.3))(@vue/language-core@3.4.2)(typescript@5.9.3)(vue-tsc@3.4.2(typescript@5.9.3)))(vitest@5.1.2)':
     dependencies:
@@ -3135,11 +3130,13 @@ snapshots:
 
   picomatch@4.0.7: {}
 
-  playwright-core@1.66.0: {}
+  playwright-core@1.66.0:
+    optional: true
 
   playwright@1.66.0:
     dependencies:
       playwright-core: 1.66.0
+    optional: true
 
   pngjs@7.0.0: {}
 

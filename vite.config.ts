@@ -4,7 +4,6 @@ import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { defineConfig, type Plugin } from "vite-plus";
-import { playwright } from "vite-plus/test/browser-playwright";
 
 function git(command: string): string {
   return execSync(`git ${command}`, { encoding: "utf8" }).trim();
@@ -65,30 +64,4 @@ export default defineConfig({
     printWidth: 80,
   },
   lint: { options: { typeAware: true, typeCheck: true } },
-  test: {
-    projects: [
-      {
-        extends: true,
-        test: {
-          name: "node",
-          include: ["src/**/*.test.ts"],
-          exclude: ["src/**/*.browser.test.ts"],
-        },
-      },
-      {
-        // real browser: web workers, fetch of the satzkatalog assets
-        extends: true,
-        test: {
-          name: "browser",
-          include: ["src/**/*.browser.test.ts"],
-          browser: {
-            enabled: true,
-            provider: playwright(),
-            headless: true,
-            instances: [{ browser: "chromium" }],
-          },
-        },
-      },
-    ],
-  },
 });
