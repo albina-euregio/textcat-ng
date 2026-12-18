@@ -670,3 +670,46 @@ Line: übrige Gebiete
 
 `);
 });
+
+it("should parse files with byte order marks and wrapped Begin/End", () => {
+  const c = new TextCatalogue("sl").parse(
+    "﻿RS_Header: Gebiet\r\nRS_CurlyName: Gebiet\r\n" +
+      "Line: Begin: Tyrol\r\nLine: Kitzbüheler Alpen\r\nLine: End: Tyrol\r\n" +
+      "﻿RS_Header: Punkt\nRS_CurlyName: Punkt\nLine: .\n",
+  );
+  expect(c.phrase("Gebiet")?.lines).toEqual([
+    {
+      line: "Kitzbüheler Alpen",
+      lineFragments: ["Kitzbüheler Alpen"],
+      region: "Tyrol",
+    },
+  ]);
+  expect(c.phrase("Punkt")?.header).toBe("Punkt");
+});
+
+it("should not overflow the stack on cyclic phrases", () => {
+  const c = new TextCatalogue("sl").parse(
+    "ST_Header: S\nST_CurlyName: S\nRS_CurlyName: A\n" +
+      "RS_Header: A\nRS_CurlyName: A\nLine: a {B}\n" +
+      "RS_Header: B\nRS_CurlyName: B\nLine: b {A}\n",
+  );
+  expect(() => c.translate([{ curlyName: "S", line: 0, args: {} }])).toThrow(
+    /Cyclic/,
+  );
+  expect(c.searchSentences("zzz")).toEqual([]);
+  expect(c.searchSentences("zzz", SearchMode.PREFIX)).toEqual([]);
+});
+
+it("should translate other languages if one catalogue failed to load", () => {
+  const broken = new TextCatalogue("sl");
+  broken.error = "HTTP 404";
+  const translations = new AllTextCatalogues({
+    de: catalog,
+    sl: broken,
+  } as Record<Lang, TextCatalogue>).translateAll([
+    { curlyName: "Verhältnisse04", line: 0, args: {} },
+  ]);
+  expect(translations.de).toBeTruthy();
+  expect(translations.de).toMatch(/Lawinensituation/);
+  expect(translations.sl).toBe("⚠ HTTP 404");
+});
