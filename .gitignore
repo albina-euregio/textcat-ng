@@ -6,3 +6,4 @@ satzkatalog*txt
 /.idea
 /.vscode
 /.yarn
+*.local
