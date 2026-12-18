@@ -128,10 +128,7 @@ const { postPmData } = usePmData();
       <Clipboard />
     </button>
 
-    <TextcatFooter>
-      <li v-if="catalog?.version || catalog?.lastModified">
-        satzkatalog {{ catalog.version ?? catalog.lastModified }}
-      </li>
+    <TextcatFooter :catalog-version="catalog?.version ?? catalog?.lastModified">
       <li><LanguageSelect /></li>
       <li><RegionSelect /></li>
       <li><TranslationCheckbox /></li>

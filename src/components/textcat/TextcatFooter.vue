@@ -2,6 +2,11 @@
 import { t } from "../../i18n";
 import { readOnly } from "../state";
 
+defineProps<{
+  /** satzkatalog version, e.g. "satzkatalog-2027.4.0, 2026-12-18" */
+  catalogVersion?: string;
+}>();
+
 const version = import.meta.env.VITE_GIT_VERSION;
 </script>
 
@@ -15,6 +20,9 @@ const version = import.meta.env.VITE_GIT_VERSION;
       <li>
         {{ t("version") }}
         {{ version }}
+      </li>
+      <li v-if="catalogVersion">
+        satzkatalog {{ catalogVersion.replace(/^satzkatalog-/, "") }}
       </li>
       <li>{{ t("tipp.scroll") }}</li>
       <li v-if="!readOnly">{{ t("tipp.move") }}</li>
