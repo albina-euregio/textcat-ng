@@ -45,6 +45,15 @@ export class IncompleteJokerError extends Error {
   }
 }
 
+export class CyclicPhraseError extends Error {
+  constructor(curlyName: string) {
+    super(`Cyclic or too deeply nested phrase {${curlyName}}`);
+  }
+}
+
+/** maximum nesting of phrase references (guards against cyclic references) */
+const MAX_DEPTH = 32;
+
 export enum SearchMode {
   PREFIX,
   WORDS,
@@ -63,6 +72,8 @@ export class TextCatalogue {
   public lastModified?: string;
   /** content of satzkatalog.version.txt, e.g. "satzkatalog-2027.3.0, 2026-12-16" */
   public version?: string;
+  /** set if this catalogue failed to load; the catalogue is empty then */
+  public error?: string;
 
   constructor(lang: Lang) {
     this.lang = lang;
@@ -98,8 +109,9 @@ export class TextCatalogue {
   private hasPrefix(
     phrase: Phrase | undefined,
     prefix: string,
+    depth = 0,
   ): false | string {
-    if (phrase === undefined) return false;
+    if (phrase === undefined || depth > MAX_DEPTH) return false;
     if (prefix.length === 0) return "";
     const PREFIX = prefix;
     const r = new Set<string>();
@@ -111,7 +123,7 @@ export class TextCatalogue {
           lineFragment,
           (curlyName, curlyNameSuffix) => {
             const p = this.phrase(curlyName + curlyNameSuffix);
-            return this.hasPrefix(p, prefix);
+            return this.hasPrefix(p, prefix, depth + 1);
             //TODO
           },
           (text) => {
@@ -147,8 +159,12 @@ export class TextCatalogue {
    * @param string the string to test
    * @returns whether the given phrase contains the given string
    */
-  private containsString(phrase: Phrase | undefined, string: string): boolean {
-    if (phrase === undefined) return false;
+  private containsString(
+    phrase: Phrase | undefined,
+    string: string,
+    depth = 0,
+  ): boolean {
+    if (phrase === undefined || depth > MAX_DEPTH) return false;
     if (phrase.header.toLowerCase().includes(string)) return true;
     return phrase.lines.some(({ lineFragments }) =>
       lineFragments?.some((lineFragment) =>
@@ -156,7 +172,7 @@ export class TextCatalogue {
           lineFragment,
           (curlyName, curlyNameSuffix) => {
             const p = this.phrase(curlyName + curlyNameSuffix);
-            return this.containsString(p, string);
+            return this.containsString(p, string, depth + 1);
           },
           (text) => text.toLowerCase().includes(string),
         ),
@@ -186,7 +202,12 @@ export class TextCatalogue {
     let current: Sentence | Phrase | undefined;
     let currentRegion: string | undefined = undefined;
     text.split(/[\r\n]+/).forEach((line) => {
-      if (!line) {
+      // same normalization as build-textfiles.py of the satzkatalog:
+      // strip byte order marks (e.g. from concatenated files), unwrap "Line: Begin: …"
+      line = line
+        .replace(/\uFEFF/g, "")
+        .replace(/^Line: (Begin|End): /, "$1: ");
+      if (!line.trim()) {
         return;
       }
       const colonIndex = line.indexOf(":");
@@ -319,9 +340,13 @@ export class TextCatalogue {
   translatePhrase(
     writtenPhrase: WrittenPhrase,
     curlyNameSuffix: string,
+    depth = 0,
   ): IntlText {
     if (isJoker(writtenPhrase)) {
       return this.translateJoker(writtenPhrase);
+    }
+    if (depth > MAX_DEPTH) {
+      throw new CyclicPhraseError(writtenPhrase.curlyName);
     }
 
     const phrase = this.phrase(writtenPhrase.curlyName + curlyNameSuffix);
@@ -345,6 +370,7 @@ export class TextCatalogue {
             this.translatePhrase(
               writtenPhrase?.args?.[curlyName] ?? newPhrase(curlyName),
               curlyNameSuffix,
+              depth + 1,
             ),
           (text) => text,
         ),
@@ -474,6 +500,10 @@ export class AllTextCatalogues {
     const translation = {} as Translations;
     Object.values(this.catalogs).forEach((catalog) => {
       const { lang } = catalog;
+      if (catalog.error) {
+        translation[lang] = `⚠ ${catalog.error}`;
+        return;
+      }
       try {
         translation[lang] = catalog.translate(writtenText);
         if (lang === "de") {
