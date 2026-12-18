@@ -690,8 +690,8 @@ it("should parse files with byte order marks and wrapped Begin/End", () => {
 it("should not overflow the stack on cyclic phrases", () => {
   const c = new TextCatalogue("sl").parse(
     "ST_Header: S\nST_CurlyName: S\nRS_CurlyName: A\n" +
-      "RS_Header: A\nRS_CurlyName: A\nLine: a {B}\n" +
-      "RS_Header: B\nRS_CurlyName: B\nLine: b {A}\n",
+      "RS_Header: A\nRS_CurlyName: A\nLine: a {B} {B} {B}\n" +
+      "RS_Header: B\nRS_CurlyName: B\nLine: b {A} {A} {A}\n",
   );
   expect(() => c.translate([{ curlyName: "S", line: 0, args: {} }])).toThrow(
     /Cyclic/,
@@ -712,4 +712,17 @@ it("should translate other languages if one catalogue failed to load", () => {
   expect(translations.de).toBeTruthy();
   expect(translations.de).toMatch(/Lawinensituation/);
   expect(translations.sl).toBe("⚠ HTTP 404");
+});
+
+it("should report a failed German catalogue for all German variants", () => {
+  const broken = new TextCatalogue("de");
+  broken.error = "HTTP 404";
+  const translations = new AllTextCatalogues({
+    de: broken,
+    it: catalogIT,
+  } as Record<Lang, TextCatalogue>).translateAll([]);
+  expect(translations.de).toBe("⚠ HTTP 404");
+  expect(translations.de_AT).toBe("⚠ HTTP 404");
+  expect(translations.de_CH).toBe("⚠ HTTP 404");
+  expect(translations.it).toBe("");
 });
