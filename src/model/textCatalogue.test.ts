@@ -726,3 +726,18 @@ it("should report a failed German catalogue for all German variants", () => {
   expect(translations.de_CH).toBe("⚠ HTTP 404");
   expect(translations.it).toBe("");
 });
+
+it("should translate an empty line to empty text", () => {
+  // SL 2027.3.0 used "Line: " where DE uses "Line: [Empty]", which broke
+  // with "Reduce of empty array with no initial value" (published bulletin!)
+  const c = new TextCatalogue("sl").parse(
+    "ST_Header: S\nST_CurlyName: S\nRS_CurlyName: A\nRS_CurlyName: B\n" +
+      "RS_Header: A\nRS_CurlyName: A\nLine: \nLine: a\n" +
+      "RS_Header: B\nRS_CurlyName: B\nLine: b.\n",
+  );
+  expect(
+    c.translate([
+      { curlyName: "S", line: 0, args: { A: { curlyName: "A", line: 0 } } },
+    ]),
+  ).toBe("B.");
+});
