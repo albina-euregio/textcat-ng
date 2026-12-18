@@ -1,4 +1,4 @@
-import { IntlText, mergeIntlText } from "./intlText";
+import { IntlText, mergeIntlTexts } from "./intlText";
 import { Lang, LanguageVariant } from "./language";
 import {
   CurlyName,
@@ -314,27 +314,27 @@ export class TextCatalogue {
     headerOrCurlyName: "header" | "curlyName" = "header",
   ): IntlText {
     if (!lineFragments || lineFragments.length === 0) return "";
-    return lineFragments
-      .filter((lineFragment) => lineFragment !== FULL_STOP)
-      .map((lineFragment) =>
-        mapLineFragment<string>(
-          lineFragment,
-          (curlyName, curlyNameSuffix) =>
-            "{" +
-            this.phrase(curlyName + curlyNameSuffix)?.[headerOrCurlyName] +
-            "}",
-          (text) => text,
+    return mergeIntlTexts(
+      lineFragments
+        .filter((lineFragment) => lineFragment !== FULL_STOP)
+        .map((lineFragment) =>
+          mapLineFragment<string>(
+            lineFragment,
+            (curlyName, curlyNameSuffix) =>
+              "{" +
+              this.phrase(curlyName + curlyNameSuffix)?.[headerOrCurlyName] +
+              "}",
+            (text) => text,
+          ),
         ),
-      )
-      .reduce(mergeIntlText);
+    );
   }
 
   translate(writtenText: WrittenText): IntlText {
     if (!writtenText || writtenText.length === 0) return "";
-    return writtenText
-      .map((writtenPhrase) => this.translateSentence(writtenPhrase))
-      .reduce(mergeIntlText)
-      .replace(/[.:]\s+\(--\)/g, "");
+    return mergeIntlTexts(
+      writtenText.map((writtenPhrase) => this.translateSentence(writtenPhrase)),
+    ).replace(/[.:]\s+\(--\)/g, "");
   }
 
   private translateSentence(writtenPhrase: WrittenPhrase): IntlText {
@@ -381,8 +381,8 @@ export class TextCatalogue {
       return `{⚠ ${this.phrase(writtenPhrase.curlyName)?.header ?? writtenPhrase.curlyName}}`;
     }
 
-    return lineFragments
-      .map((lineFragment) =>
+    return mergeIntlTexts(
+      lineFragments.map((lineFragment) =>
         mapLineFragment(
           lineFragment,
           (curlyName, curlyNameSuffix) =>
@@ -393,8 +393,8 @@ export class TextCatalogue {
             ),
           (text) => text,
         ),
-      )
-      .reduce(mergeIntlText);
+      ),
+    );
   }
 
   previewPhrase(
