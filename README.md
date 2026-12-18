@@ -4,40 +4,70 @@ Webapp to compose avalanche bulletins and translate them to multiple languages.
 
 ![Screenshot](/uploads/1fa4ffe7f2f00798f9d3a8d8f5243925/Screenshot_2022-11-28_at_22-39-33_Avalanche.report.png)
 
-## Deployment
+## Development setup
 
-The satzkatalog text files come from the npm package `@eaws/satzkatalog`,
-which [satzkatalog](https://gitlab.com/eaws/satzkatalog) publishes to the
-private GitLab npm registry for each `satzkatalog-x.y.z` tag. To update the
-satzkatalog, bump `@eaws/satzkatalog` in `package.json`.
+Requirements: Node.js and pnpm (version pinned in `package.json`, e.g. via
+`corepack enable`).
 
-Installing requires read access to satzkatalog's package registry. Locally,
-add a personal access token (scope `read_api`) to `~/.npmrc`:
+The satzkatalog text files come from the npm package `@eaws/satzkatalog`.
+[satzkatalog](https://gitlab.com/eaws/satzkatalog) (private) publishes it to
+its GitLab npm registry for each `satzkatalog-x.y.z` tag. Installing it
+requires:
 
-```ini
-//gitlab.com/api/v4/packages/npm/:_authToken=glpat-...
-//gitlab.com/api/v4/projects/20468291/packages/npm/:_authToken=glpat-...
-```
+1. Access to [eaws/satzkatalog](https://gitlab.com/eaws/satzkatalog) (at least
+   Reporter).
+2. A [personal access token](https://gitlab.com/-/user_settings/personal_access_tokens)
+   with scope `read_api`, configured in `~/.npmrc` (never in the project's
+   `.npmrc`) for both endpoints: package metadata comes from the
+   instance-level endpoint, tarballs from satzkatalog's project-level endpoint
+   (project ID 20468291):
 
-In GitLab CI, set `SATZKATALOG_NPM_TOKEN` to a deploy token of satzkatalog
-(scope `read_package_registry`).
+   ```ini
+   //gitlab.com/api/v4/packages/npm/:_authToken=glpat-...
+   //gitlab.com/api/v4/projects/20468291/packages/npm/:_authToken=glpat-...
+   ```
+
+Then:
 
 ```sh
-$ pnpm install
-$ pnpm run build
-$ find dist -name 'satzkatalog*'
-dist/assets/satzkatalog.CA.txt
-dist/assets/satzkatalog.DE.txt
-dist/assets/satzkatalog.EN.txt
-dist/assets/satzkatalog.ES.txt
-dist/assets/satzkatalog.FR.txt
-dist/assets/satzkatalog.IT.txt
-dist/assets/satzkatalog.OC.txt
-dist/assets/satzkatalog.SL.txt
-dist/assets/satzkatalog.version.txt
-
-# copy dist/ to webserver
+pnpm install
+pnpm dev          # textcat-ng on http://localhost:5173/
+pnpm dev-editor   # textcat-ng-editor
+pnpm test
+pnpm lint
+pnpm build        # dist/ and dist/editor/
 ```
+
+A Vite plugin (`vite.config.ts`) serves `satzkatalog.*.txt` and
+`satzkatalog.version.txt` from `node_modules/@eaws/satzkatalog/` at `/assets/`
+in dev and emits them to `dist/assets/` (and `dist/editor/assets/`) on build.
+
+To update the satzkatalog, bump `@eaws/satzkatalog` in `package.json` and run
+`pnpm install`. To try unreleased satzkatalog changes, use textcat-ng-editor
+with your local satzkatalog clone (see below).
+
+## GitLab CI
+
+Configured in `.gitlab-ci.yml`:
+
+- `build` (every pipeline): `pnpm install`, `pnpm test`, `pnpm lint`,
+  `pnpm build`; keeps `dist/` as artifact. The text files of
+  `@eaws/satzkatalog` are part of `dist/`.
+- `deploy to development`: rsync of `dist/` to the `development` environment
+  on every commit on `master` (`deploy to development:manual` on any branch).
+- `deploy to production`: manual job for tags.
+
+CI/CD variables (_Settings → CI/CD → Variables_):
+
+| Variable                | Environment                                | Purpose                                                                                                                                                                                        |
+| ----------------------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SATZKATALOG_NPM_TOKEN` | all                                        | Masked. [Deploy token](https://gitlab.com/eaws/satzkatalog/-/settings/repository#js-deploy-tokens) `textcat-ng` of eaws/satzkatalog with scope `read_package_registry`, used by `pnpm install` |
+| `SSH_PRIVATE_KEY`       | all                                        | SSH key for rsync to the webserver                                                                                                                                                             |
+| `SSH_KNOWN_HOSTS`       | all, `development`, `editor-dev`           | `known_hosts` of the webserver                                                                                                                                                                 |
+| `SFTP_SERVER`           | `development`, `production`, `editor`, ... | rsync destination (`user@host:path`)                                                                                                                                                           |
+
+`SATZKATALOG_NPM_TOKEN` must not be protected, since `build` runs on all
+branches.
 
 ## Sanity check of the satzkatalog
 
