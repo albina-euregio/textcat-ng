@@ -51,8 +51,21 @@ export class CyclicPhraseError extends Error {
   }
 }
 
-/** maximum nesting of phrase references (guards against cyclic references) */
+/** maximum nesting of phrase references */
 const MAX_DEPTH = 32;
+
+/**
+ * Guards the recursion over phrase references against cyclic or absurdly
+ * deep references in a broken catalogue (which would otherwise hang or
+ * overflow the stack). Uses the chain of ancestors so that cycles are cut
+ * immediately instead of expanding exponentially until a depth limit.
+ */
+function isRecursionTooDeep(
+  ancestors: readonly CurlyName[],
+  curlyName: CurlyName,
+): boolean {
+  return ancestors.length > MAX_DEPTH || ancestors.includes(curlyName);
+}
 
 export enum SearchMode {
   PREFIX,
@@ -109,9 +122,11 @@ export class TextCatalogue {
   private hasPrefix(
     phrase: Phrase | undefined,
     prefix: string,
-    depth = 0,
+    ancestors: readonly CurlyName[] = [],
   ): false | string {
-    if (phrase === undefined || depth > MAX_DEPTH) return false;
+    if (phrase === undefined) return false;
+    if (isRecursionTooDeep(ancestors, phrase.curlyName)) return false;
+    ancestors = [...ancestors, phrase.curlyName];
     if (prefix.length === 0) return "";
     const PREFIX = prefix;
     const r = new Set<string>();
@@ -123,7 +138,7 @@ export class TextCatalogue {
           lineFragment,
           (curlyName, curlyNameSuffix) => {
             const p = this.phrase(curlyName + curlyNameSuffix);
-            return this.hasPrefix(p, prefix, depth + 1);
+            return this.hasPrefix(p, prefix, ancestors);
             //TODO
           },
           (text) => {
@@ -162,9 +177,11 @@ export class TextCatalogue {
   private containsString(
     phrase: Phrase | undefined,
     string: string,
-    depth = 0,
+    ancestors: readonly CurlyName[] = [],
   ): boolean {
-    if (phrase === undefined || depth > MAX_DEPTH) return false;
+    if (phrase === undefined) return false;
+    if (isRecursionTooDeep(ancestors, phrase.curlyName)) return false;
+    ancestors = [...ancestors, phrase.curlyName];
     if (phrase.header.toLowerCase().includes(string)) return true;
     return phrase.lines.some(({ lineFragments }) =>
       lineFragments?.some((lineFragment) =>
@@ -172,7 +189,7 @@ export class TextCatalogue {
           lineFragment,
           (curlyName, curlyNameSuffix) => {
             const p = this.phrase(curlyName + curlyNameSuffix);
-            return this.containsString(p, string, depth + 1);
+            return this.containsString(p, string, ancestors);
           },
           (text) => text.toLowerCase().includes(string),
         ),
@@ -340,14 +357,16 @@ export class TextCatalogue {
   translatePhrase(
     writtenPhrase: WrittenPhrase,
     curlyNameSuffix: string,
-    depth = 0,
+    ancestors: readonly CurlyName[] = [],
   ): IntlText {
     if (isJoker(writtenPhrase)) {
       return this.translateJoker(writtenPhrase);
     }
-    if (depth > MAX_DEPTH) {
-      throw new CyclicPhraseError(writtenPhrase.curlyName);
+    const key = writtenPhrase.curlyName + curlyNameSuffix;
+    if (isRecursionTooDeep(ancestors, key)) {
+      throw new CyclicPhraseError(key);
     }
+    ancestors = [...ancestors, key];
 
     const phrase = this.phrase(writtenPhrase.curlyName + curlyNameSuffix);
     if (!phrase) throw new UnknownPhraseError(writtenPhrase.curlyName);
@@ -370,7 +389,7 @@ export class TextCatalogue {
             this.translatePhrase(
               writtenPhrase?.args?.[curlyName] ?? newPhrase(curlyName),
               curlyNameSuffix,
-              depth + 1,
+              ancestors,
             ),
           (text) => text,
         ),
@@ -429,6 +448,8 @@ export async function buildTextcat(
       await buildFromServer();
     }
     console.timeEnd(`parse ${lang}`);
+    // e.g. an HTML error page or an empty/garbled file
+    if (!catalog.sentences.length) throw "no sentences found";
   } catch (e) {
     throw new Error(`Failed to build textcat from ${lang}: ${String(e)}`);
   }
@@ -501,22 +522,26 @@ export class AllTextCatalogues {
     Object.values(this.catalogs).forEach((catalog) => {
       const { lang } = catalog;
       if (catalog.error) {
-        translation[lang] = `⚠ ${catalog.error}`;
+        setTranslation(lang, `⚠ ${catalog.error}`);
         return;
       }
       try {
-        translation[lang] = catalog.translate(writtenText);
-        if (lang === "de") {
-          translation["de_AT"] = translateGerman(translation[lang]);
-          translation["de_CH"] = translation[lang];
-        }
+        setTranslation(lang, catalog.translate(writtenText));
       } catch (e) {
         console.warn(e);
-        translation[lang] = `⚠ ${String(e)}`;
+        setTranslation(lang, `⚠ ${String(e)}`);
       }
     });
     console.timeEnd("translateAll");
     return translation;
+
+    function setTranslation(lang: Lang, text: IntlText) {
+      translation[lang] = text;
+      if (lang === "de") {
+        translation["de_AT"] = translateGerman(text);
+        translation["de_CH"] = text;
+      }
+    }
 
     function translateGerman(translation: IntlText): IntlText {
       const mapping = {

@@ -96,6 +96,8 @@ const { postPmData } = usePmData();
 
     <TextcatEditor v-if="textcatEditor && catalog && catalogs" />
 
+    <p v-if="catalog?.error" role="alert">⚠ {{ catalog.error }}</p>
+
     <TextComposer />
 
     <template v-if="showTranslation">
