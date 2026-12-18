@@ -20,6 +20,8 @@ build:
     - pnpm config set --location=project "${CI_API_V4_URL#https?}/projects/20468291/packages/npm/:_authToken" "${SATZKATALOG_NPM_TOKEN}"
     - pnpm install
   script:
+    # Chromium for the browser tests (*.browser.test.ts)
+    - pnpm exec playwright install --with-deps --only-shell chromium
     - pnpm test
     - pnpm lint
     - pnpm build

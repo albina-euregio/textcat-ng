@@ -15,9 +15,10 @@ const TIMEOUT_MS = 60_000;
  */
 export async function buildAllTextcat(
   dirHandle: FileSystemDirectoryHandle | undefined,
+  languages: readonly Lang[] = LANGUAGES,
 ): Promise<AllTextCatalogues> {
   const catalogues = Object.fromEntries(
-    await Promise.all(LANGUAGES.map((lang) => buildTextcat(lang))),
+    await Promise.all(languages.map((lang) => buildTextcat(lang))),
   ) as Record<Lang, TextCatalogue>;
   return new AllTextCatalogues(catalogues);
 

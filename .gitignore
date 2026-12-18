@@ -7,3 +7,4 @@ satzkatalog*txt
 /.vscode
 /.yarn
 *.local
+.vitest/
